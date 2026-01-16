@@ -1,0 +1,321 @@
+{% extends "base.html" %}
+
+{% block content %}
+<!-- Header Section -->
+<div class="row mb-4 align-items-center">
+    <div class="col-md-6">
+        <h1 class="display-6 fw-bold text-dark">Suspicious Activity Dashboard</h1>
+        <p class="text-muted mb-0">Monitoring authentication logs for failed login attempts.</p>
+    </div>
+    <div class="col-md-6 text-end">
+        <div class="btn-group" role="group">
+            <a href="{{ url_for('export_csv') }}" class="btn btn-outline-success btn-sm">
+                <i class="bi bi-file-earmark-spreadsheet"></i> Export Report
+            </a>
+            <button class="btn btn-outline-primary btn-sm" onclick="window.location.reload();">
+                <i class="bi bi-arrow-clockwise"></i> Refresh Logs
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Alert Section (if any alerts sent) -->
+{% if alerts_sent %}
+<div class="alert alert-danger shadow-sm border-0 mb-4" role="alert">
+    <h5 class="alert-heading"><i class="bi bi-exclamation-triangle-fill"></i> Alerts Sent!</h5>
+    <p>Email notifications have been sent for the following IPs due to high failure counts:</p>
+    <ul class="mb-0">
+        {% for ip in alerts_sent %}
+        <li><strong>{{ ip }}</strong></li>
+        {% endfor %}
+    </ul>
+</div>
+{% endif %}
+
+<!-- Analytics Charts & Map -->
+<div class="row mb-4">
+    <!-- Chart -->
+    <div class="col-lg-6 mb-4 mb-lg-0">
+        <div class="card shadow-sm border-0 rounded-3 h-100">
+            <div class="card-header bg-white py-3">
+                <h5 class="card-title mb-0 text-primary"><i class="bi bi-graph-up-arrow me-2"></i>Attack Analytics</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="attackChart" width="400" height="250"></canvas>
+            </div>
+        </div>
+    </div>
+    <!-- Map -->
+    <div class="col-lg-6">
+        <div class="card shadow-sm border-0 rounded-3 h-100">
+            <div class="card-header bg-white py-3">
+                <h5 class="card-title mb-0 text-danger"><i class="bi bi-globe-americas me-2"></i>Live Threat Map</h5>
+            </div>
+            <div class="card-body p-0">
+                <div id="world-map" style="width: 100%; height: 300px;"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Logs Table -->
+<div class="card shadow-sm border-0 rounded-3">
+    <div class="card-header bg-white py-3">
+        <h5 class="card-title mb-0 text-primary"><i class="bi bi-list-ul me-2"></i>Detected Incidents</h5>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0 align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th scope="col" class="ps-4">IP Address</th>
+                        <th scope="col">Country</th>
+                        <th scope="col" class="text-center">Attempts</th>
+                        <th scope="col">First Seen</th>
+                        <th scope="col">Last Seen</th>
+                        <th scope="col">Status</th>
+                        <th scope="col">Details</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if logs %}
+                    {% for log in logs %}
+                    <tr>
+                        <td class="ps-4 fw-medium text-dark">{{ log.ip }}</td>
+                        <td>{{ log.country_flag }}</td>
+                        <td class="text-center">
+                            <span
+                                class="badge rounded-pill {% if log.count > 5 %}bg-danger{% elif log.count > 2 %}bg-warning text-dark{% else %}bg-secondary{% endif %}">
+                                {{ log.count }}
+                            </span>
+                        </td>
+                        <td class="text-muted small">{{ log.first_seen }}</td>
+                        <td class="text-muted small">{{ log.last_seen }}</td>
+                        <td>
+                            {% if log.count > 5 %}
+                            <span class="text-danger fw-bold"><i class="bi bi-shield-x"></i> Critical</span>
+                            {% elif log.count > 2 %}
+                            <span class="text-warning fw-bold text-dark"><i class="bi bi-shield-exclamation"></i>
+                                Suspicious</span>
+                            {% else %}
+                            <span class="text-secondary"><i class="bi bi-shield-check"></i> Monitored</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <button class="btn btn-sm btn-light text-primary" type="button" data-bs-toggle="collapse"
+                                data-bs-target="#details-{{ loop.index }}" aria-expanded="false">
+                                View Logs
+                            </button>
+                        </td>
+                    </tr>
+                    <tr class="collapse bg-light" id="details-{{ loop.index }}">
+                        <td colspan="7">
+                            <div class="p-3">
+                                <h6 class="fw-bold text-secondary">Log Samples:</h6>
+                                <pre class="bg-white border p-2 rounded text-muted small mb-0">{% for ex in log.examples %}{{ ex }}
+{% endfor %}</pre>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                    {% else %}
+                    <tr>
+                        <td colspan="7" class="text-center py-5 text-muted">
+                            No suspicious activity detected in the logs.
+                        </td>
+                    </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<!-- jsVectorMap CSS/JS (using jsDelivr) -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jsvectormap/dist/css/jsvectormap.min.css" />
+<script src="https://cdn.jsdelivr.net/npm/jsvectormap/dist/js/jsvectormap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jsvectormap/dist/maps/world.js"></script>
+
+<script>
+    // Initial Data from Jinja2
+    const initialLogs = {{ logs | tojson }};
+    const initialMapData = {{ map_data | tojson | default ({}) }};
+
+    // --- Chart Logic ---
+    function renderChart(logs) {
+        const ctx = document.getElementById('attackChart').getContext('2d');
+
+        // Prepare data
+        const labels = logs.map(log => log.ip);
+        const data = logs.map(log => log.count);
+        const backgroundColors = logs.map(log => {
+            if (log.count > 5) return 'rgba(225, 29, 72, 0.7)'; // Rose 600 (Critical)
+            if (log.count > 2) return 'rgba(217, 119, 6, 0.7)'; // Amber 600 (Suspicious)
+            return 'rgba(5, 150, 105, 0.7)'; // Emerald 600 (Safe/Monitored)
+        });
+        const borderColors = logs.map(log => {
+            if (log.count > 5) return 'rgba(225, 29, 72, 1)';
+            if (log.count > 2) return 'rgba(217, 119, 6, 1)';
+            return 'rgba(5, 150, 105, 1)';
+        });
+
+        // Destroy existing chart if any (to avoid duplicates on refresh)
+        if (window.myChart) {
+            window.myChart.destroy();
+        }
+
+        window.myChart = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Failed Attempts',
+                    data: data,
+                    backgroundColor: backgroundColors,
+                    borderColor: borderColors,
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            stepSize: 1
+                        },
+                        grid: {
+                            color: 'rgba(0, 0, 0, 0.05)'
+                        }
+                    },
+                    x: {
+                        grid: {
+                            display: false
+                        }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                }
+            }
+        });
+    }
+
+    // --- Map Logic ---
+    let mapInstance;
+
+    function renderMap(data) {
+        // data format: { "US": 5, "CN": 10 }
+        // jsVectorMap expects data to be visualized via series or markers.
+        // We'll use visualizeData to color countries.
+
+        if (mapInstance) {
+            // Updating map data is tricky in some libs, easiest to destroy and recreate or use update method if available.
+            // jsVectorMap doesn't have a clean 'destroy' that removes DOM elements perfectly without manual cleanup sometimes.
+            // Let's try simple series update if possible, otherwise clear.
+            document.getElementById('world-map').innerHTML = "";
+        }
+
+        mapInstance = new jsVectorMap({
+            selector: '#world-map',
+            map: 'world',
+            zoomButtons: false,
+            visualizeData: {
+                scale: ['#e2e8f0', '#dc2626'], // From light gray to red
+                values: data
+            },
+            regionStyle: {
+                initial: {
+                    fill: '#f1f5f9',
+                    stroke: '#94a3b8',
+                    strokeWidth: 0.5,
+                    fillOpacity: 1
+                },
+                hover: {
+                    fillOpacity: 0.7,
+                    cursor: 'pointer'
+                }
+            },
+            onRegionTooltipShow(event, tooltip, code) {
+                const count = data[code] || 0;
+                if (count > 0) {
+                    tooltip.text(
+                        `<strong>${tooltip.text()}</strong><br>
+                         Attacks: <span class='text-danger'>${count}</span>`
+                        , true); // true = allow HTML
+                }
+            }
+        });
+    }
+
+    // Initial Render
+    if (initialLogs && initialLogs.length > 0) renderChart(initialLogs);
+    renderMap(initialMapData);
+
+    // Polling function
+    function updateDashboard() {
+        fetch('/api/data')
+            .then(response => response.json())
+            .then(data => {
+                const logs = data.logs;
+                const mapData = data.map_data;
+
+                renderChart(logs);
+                renderMap(mapData);
+
+                // Update table
+                const tbody = document.querySelector('tbody');
+                if (!tbody) return;
+
+                if (logs.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="7" class="text-center py-5 text-muted">No suspicious activity detected.</td></tr>`;
+                    return;
+                }
+
+                let rows = '';
+                logs.forEach((log, index) => {
+                    let badgeClass = 'bg-secondary';
+                    let statusHtml = '<span class="text-secondary"><i class="bi bi-shield-check"></i> Monitored</span>';
+
+                    if (log.count > 5) {
+                        badgeClass = 'bg-danger';
+                        statusHtml = '<span class="text-danger fw-bold"><i class="bi bi-shield-x"></i> Critical</span>';
+                    } else if (log.count > 2) {
+                        badgeClass = 'bg-warning text-dark';
+                        statusHtml = '<span class="text-warning fw-bold text-dark"><i class="bi bi-shield-exclamation"></i> Suspicious</span>';
+                    }
+                    let examplesHtml = log.examples.join('\\n');
+
+                    // Fallback for country if undefined in JS (though python sends it)
+                    let country = log.country_flag || '';
+
+                    rows += `
+                    <tr>
+                        <td class="ps-4 fw-medium text-dark">${log.ip}</td>
+                        <td>${country}</td>
+                        <td class="text-center"><span class="badge rounded-pill ${badgeClass}">${log.count}</span></td>
+                        <td class="text-muted small">${log.first_seen}</td>
+                        <td class="text-muted small">${log.last_seen}</td>
+                        <td>${statusHtml}</td>
+                        <td><button class="btn btn-sm btn-light text-primary" type="button" data-bs-toggle="collapse" data-bs-target="#details-${index + 1}">View Logs</button></td>
+                    </tr>
+                    <tr class="collapse bg-light" id="details-${index + 1}">
+                        <td colspan="7"><div class="p-3"><h6 class="fw-bold text-secondary">Log Samples:</h6><pre class="bg-white border p-2 rounded text-muted small mb-0">${examplesHtml}</pre></div></td>
+                    </tr>`;
+                });
+                tbody.innerHTML = rows;
+
+            })
+            .catch(err => console.error('Error fetching data:', err));
+    }
+
+    setInterval(updateDashboard, 5000);
+</script>
+{% endblock %}

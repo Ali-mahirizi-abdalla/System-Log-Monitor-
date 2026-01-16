@@ -1,0 +1,25 @@
+Oct 21 10:15:11 kali sshd[1234]: Failed password for invalid user jerry from 192.168.1.101 port 54822 ssh2
+Oct 21 10:15:15 kali sshd[1234]: Failed password for invalid user admin from 192.168.1.102 port 54823 ssh2
+Oct 21 10:17:02 kali sshd[1235]: Accepted password for root from 192.168.1.5 port 34567 ssh2
+Jan 16 14:33:46 server sshd[12345]: Failed password for invalid user admin from 45.33.22.11 port 22 ssh2
+Jan 16 15:08:57 server sshd[12345]: Failed password for invalid user admin from 172.16.55.5 port 22 ssh2
+Jan 16 15:09:07 server sshd[12345]: Failed password for root from 192.168.1.200 port 22 ssh2
+Jan 16 15:09:07 server sshd[12346]: Failed password for root from 192.168.1.200 port 22 ssh2
+Jan 16 15:09:07 server sshd[12347]: Failed password for root from 192.168.1.200 port 22 ssh2
+Jan 16 15:09:07 server sshd[12348]: Failed password for root from 192.168.1.200 port 22 ssh2
+Jan 16 15:09:07 server sshd[12349]: Failed password for root from 192.168.1.200 port 22 ssh2
+Jan 16 15:09:07 server sshd[12350]: Failed password for root from 192.168.1.200 port 22 ssh2
+Jan 16 15:09:07 server sshd[12351]: Failed password for root from 192.168.1.200 port 22 ssh2
+Jan 16 15:09:07 server sshd[12352]: Failed password for root from 192.168.1.200 port 22 ssh2
+Jan 16 15:09:07 server sshd[12353]: Failed password for root from 192.168.1.200 port 22 ssh2
+Jan 16 15:09:07 server sshd[12354]: Failed password for root from 192.168.1.200 port 22 ssh2
+Jan 16 15:09:12 server sshd[12345]: Failed password for root from 192.168.1.200 port 22 ssh2
+Jan 16 15:09:12 server sshd[12346]: Failed password for root from 192.168.1.200 port 22 ssh2
+Jan 16 15:09:12 server sshd[12347]: Failed password for root from 192.168.1.200 port 22 ssh2
+Jan 16 15:09:12 server sshd[12348]: Failed password for root from 192.168.1.200 port 22 ssh2
+Jan 16 15:09:12 server sshd[12349]: Failed password for root from 192.168.1.200 port 22 ssh2
+Jan 16 15:09:12 server sshd[12350]: Failed password for root from 192.168.1.200 port 22 ssh2
+Jan 16 15:09:12 server sshd[12351]: Failed password for root from 192.168.1.200 port 22 ssh2
+Jan 16 15:09:12 server sshd[12352]: Failed password for root from 192.168.1.200 port 22 ssh2
+Jan 16 15:09:12 server sshd[12353]: Failed password for root from 192.168.1.200 port 22 ssh2
+Jan 16 15:09:12 server sshd[12354]: Failed password for root from 192.168.1.200 port 22 ssh2

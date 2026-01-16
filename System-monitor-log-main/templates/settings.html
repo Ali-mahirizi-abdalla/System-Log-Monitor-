@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <h2 class="mb-4 fw-bold">Configuration</h2>
+
+        <div class="card shadow-sm border-0 rounded-3">
+            <div class="card-header bg-white py-3">
+                <h5 class="card-title mb-0"><i class="bi bi-gear-fill me-2"></i>System Settings</h5>
+            </div>
+            <div class="card-body p-4">
+                <form method="POST" action="{{ url_for('settings') }}">
+                    <div class="mb-4">
+                        <label for="threshold" class="form-label fw-bold">Alert Threshold</label>
+                        <p class="text-muted small">Number of failed attempts before an IP is flagged as suspicious.</p>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-end-0"><i
+                                    class="bi bi-bar-chart-line"></i></span>
+                            <input type="number" class="form-control border-start-0 ps-0" id="threshold"
+                                name="threshold" value="{{ threshold }}" min="1" max="100" required>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="alert_email" class="form-label fw-bold">Alert Email Recipient</label>
+                        <p class="text-muted small">Email address to receive critical notifications (simulated if no
+                            SMTP).</p>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-end-0"><i
+                                    class="bi bi-envelope-at"></i></span>
+                            <input type="email" class="form-control border-start-0 ps-0" id="alert_email"
+                                name="alert_email" value="{{ alert_email }}" placeholder="supervisor@example.com">
+                        </div>
+                    </div>
+
+                    <div class="mb-4 form-check form-switch">
+                        <input class="form-check-input" type="checkbox" id="enable_email" name="enable_email" {% if
+                            enable_email=='1' %}checked{% endif %}>
+                        <label class="form-check-label fw-bold" for="enable_email">Enable Email Notifications</label>
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            Save Changes
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="alert alert-info mt-4 border-0 shadow-sm">
+            <i class="bi bi-info-circle-fill me-2"></i>
+            <strong>Note:</strong> Settings are currently stored in memory for this session.
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <h2 class="mb-4 fw-bold">Attack Simulator</h2>
+
+        <div class="card shadow-sm border-0 rounded-3 mb-4">
+            <div class="card-header bg-white py-3">
+                <h5 class="card-title mb-0 text-danger"><i class="bi bi-lightning-charge-fill me-2"></i>Live Threat
+                    Simulation</h5>
+            </div>
+            <div class="card-body p-4">
+                <p class="text-muted">
+                    Use these controls to inject fake log entries into the system. This allows you to demonstrate the
+                    real-time detection capabilities of the dashboard.
+                </p>
+
+                <hr class="my-4">
+
+                <div class="d-grid gap-3">
+                    <form method="POST" action="{{ url_for('simulate') }}" class="d-grid">
+                        <input type="hidden" name="action" value="single">
+                        <button type="submit" class="btn btn-outline-warning btn-lg text-start">
+                            <i class="bi bi-bug-fill me-2"></i> <strong>Simulate Single Failed Login</strong>
+                            <div class="small text-muted ps-4 ms-1">Adds 1 failed attempt from a random IP. Triggers
+                                "Monitored" status.</div>
+                        </button>
+                    </form>
+
+                    <form method="POST" action="{{ url_for('simulate') }}" class="d-grid">
+                        <input type="hidden" name="action" value="brute">
+                        <button type="submit" class="btn btn-outline-danger btn-lg text-start">
+                            <i class="bi bi-robot me-2"></i> <strong>Simulate Brute Force Attack</strong>
+                            <div class="small text-muted ps-4 ms-1">Adds 10 failed attempts instantly. Triggers
+                                "Critical" alert + Email.</div>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="card shadow-sm border-0 rounded-3">
+            <div class="card-body p-3 d-flex justify-content-between align-items-center">
+                <span class="text-muted small"><i class="bi bi-database me-2"></i>System Log File Management</span>
+                <form method="POST" action="{{ url_for('simulate') }}">
+                    <input type="hidden" name="action" value="clear">
+                    <button type="submit" class="btn btn-sm btn-light text-danger">
+                        <i class="bi bi-trash"></i> Clear All Logs
+                    </button>
+                </form>
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

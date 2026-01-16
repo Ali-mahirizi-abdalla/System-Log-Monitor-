@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow-sm border-0 rounded-3 mb-4">
+            <div class="card-body p-4">
+                <h2 class="card-title fw-bold text-primary mb-3">About System Log Monitor</h2>
+                <p class="lead text-muted">
+                    Your first line of defense against unauthorized access attempts.
+                </p>
+                <hr>
+
+                <h5 class="fw-bold mt-4">Overview</h5>
+                <p>
+                    The System Log Monitor is a lightweight intrusion detection tool designed to analyze authentication
+                    logs (e.g., <code>/var/log/auth.log</code>).
+                    It parses log entries to identify repeated failed login attempts from specific IP addresses.
+                </p>
+
+                <h5 class="fw-bold mt-4">How It Works</h5>
+                <ul class="list-group list-group-flush mb-3">
+                    <li class="list-group-item bg-transparent">
+                        <i class="bi bi-search text-primary me-2"></i> <strong>Log Parsing:</strong>
+                        Reads log files to extract timestamps, IP addresses, and failure reasons.
+                    </li>
+                    <li class="list-group-item bg-transparent">
+                        <i class="bi bi-funnel text-primary me-2"></i> <strong>Aggregation:</strong>
+                        Groups failures by IP address and counts the number of attempts.
+                    </li>
+                    <li class="list-group-item bg-transparent">
+                        <i class="bi bi-bell text-primary me-2"></i> <strong>Alerting:</strong>
+                        Checks if the failure count exceeds a configured threshold. If so, it flags the IP as suspicious
+                        and can send email notifications.
+                    </li>
+                </ul>
+
+                <h5 class="fw-bold mt-4">Key Features</h5>
+                <div class="row g-3">
+                    <div class="col-sm-6">
+                        <div class="p-3 bg-light rounded text-center h-100">
+                            <i class="bi bi-speedometer2 fs-3 text-primary mb-2"></i>
+                            <h6 class="fw-bold">Real-time Dashboard</h6>
+                            <p class="small text-muted mb-0">Live view of suspicious activities and incident counts.</p>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="p-3 bg-light rounded text-center h-100">
+                            <i class="bi bi-envelope fs-3 text-primary mb-2"></i>
+                            <h6 class="fw-bold">Email Alerts</h6>
+                            <p class="small text-muted mb-0">Instant notifications when a threat threshold is crossed.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-5 text-center">
+                    <a href="{{ url_for('dashboard') }}" class="btn btn-primary px-4">
+                        Go to Dashboard
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,251 @@
+:root {
+    /* Color Palette - Modern Security Theme (Light) */
+    --primary-bg: #f8fafc;
+    /* Very light cool gray */
+    --card-bg: #ffffff;
+    --text-main: #334155;
+    /* Slate 700 */
+    --text-headers: #0f172a;
+    /* Slate 900 */
+    --brand-primary: #2563eb;
+    /* Royal Blue */
+    --brand-dark: #1e293b;
+    /* Slate 800 */
+    --brand-accent: #0ea5e9;
+    /* Sky Blue */
+    --border-color: #e2e8f0;
+
+    /* Status Colors */
+    --status-critical-bg: #fef2f2;
+    --status-critical-text: #991b1b;
+    --status-suspicious-bg: #fffbeb;
+    --status-suspicious-text: #92400e;
+    --status-safe-bg: #ecfdf5;
+    --status-safe-text: #065f46;
+
+    /* Shadows */
+    --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+    --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+    --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+}
+
+[data-theme="dark"] {
+    /* Cyber/Hacker Theme (Dark) */
+    --primary-bg: #0f172a;
+    /* Slate 900 */
+    --card-bg: #1e293b;
+    /* Slate 800 */
+    --text-main: #94a3b8;
+    /* Slate 400 */
+    --text-headers: #f1f5f9;
+    /* Slate 100 */
+    --brand-primary: #3b82f6;
+    /* Blue 500 */
+    --brand-dark: #020617;
+    /* Slate 950 */
+    --brand-accent: #0ea5e9;
+    /* Sky Blue */
+    --border-color: #334155;
+
+    /* Status Colors (Dark Mode) */
+    --status-critical-bg: #4c0519;
+    --status-critical-text: #fda4af;
+    --status-suspicious-bg: #451a03;
+    --status-suspicious-text: #fcd34d;
+    --status-safe-bg: #064e3b;
+    --status-safe-text: #6ee7b7;
+
+    --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.3);
+    --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.3);
+    --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.3), 0 4px 6px -4px rgb(0 0 0 / 0.3);
+}
+
+body {
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    background-color: var(--primary-bg);
+    color: var(--text-main);
+    line-height: 1.6;
+    transition: background-color 0.3s, color 0.3s;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+    color: var(--text-headers);
+    font-weight: 700;
+    letter-spacing: -0.025em;
+}
+
+/* Navbar Reform */
+.navbar {
+    background-color: var(--brand-dark) !important;
+    box-shadow: var(--shadow-md);
+    padding-top: 1rem;
+    padding-bottom: 1rem;
+}
+
+.navbar-brand {
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    font-size: 1.5rem;
+}
+
+.nav-link {
+    font-weight: 500;
+    color: #cbd5e1 !important;
+    /* Slate 300 */
+    transition: color 0.2s;
+}
+
+.nav-link:hover,
+.nav-link.active {
+    color: #fff !important;
+}
+
+/* Enhanced Cards */
+.card {
+    background-color: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    box-shadow: var(--shadow-sm);
+    transition: all 0.3s ease;
+}
+
+.card:hover {
+    box-shadow: var(--shadow-lg);
+    transform: translateY(-2px);
+    border-color: var(--brand-primary);
+}
+
+.card-header {
+    background-color: transparent;
+    border-bottom: 1px solid var(--border-color);
+    padding: 1.5rem;
+}
+
+.card-title {
+    color: var(--text-headers);
+    font-weight: 700;
+    letter-spacing: -0.01em;
+}
+
+/* Modern Typography for Stats */
+.display-6 {
+    font-weight: 800;
+    color: var(--text-headers);
+}
+
+/* Custom Table Styling */
+.table {
+    margin-bottom: 0;
+    --bs-table-bg: transparent;
+    /* Fix for bootstrap override */
+    --bs-table-color: var(--text-main);
+}
+
+.table thead th {
+    background-color: var(--card-bg);
+    color: var(--text-main);
+    /* Slate 500 */
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 1rem 1.5rem;
+    border-bottom: 1px solid var(--border-color);
+    font-weight: 600;
+}
+
+.table tbody td {
+    padding: 1.25rem 1.5rem;
+    color: var(--text-headers);
+    border-bottom: 1px solid var(--border-color);
+    font-size: 0.95rem;
+}
+
+.table-hover tbody tr:hover {
+    background-color: var(--primary-bg);
+}
+
+/* refined Badges */
+.badge {
+    padding: 0.5em 1em;
+    font-weight: 600;
+    letter-spacing: 0.025em;
+    border-radius: 6px;
+}
+
+/* Override Bootstrap Badge Colors with CSS Variables */
+.bg-danger {
+    background-color: var(--status-critical-bg) !important;
+    color: var(--status-critical-text) !important;
+    border: 1px solid var(--status-critical-bg);
+}
+
+.bg-warning {
+    background-color: var(--status-suspicious-bg) !important;
+    color: var(--status-suspicious-text) !important;
+    border: 1px solid var(--status-suspicious-bg);
+}
+
+.bg-secondary {
+    background-color: var(--status-safe-bg) !important;
+    color: var(--status-safe-text) !important;
+    border: 1px solid var(--status-safe-bg);
+}
+
+/* Buttons */
+.btn {
+    border-radius: 8px;
+    padding: 0.5rem 1rem;
+    font-weight: 600;
+    transition: all 0.2s;
+}
+
+.btn-primary {
+    background-color: var(--brand-primary);
+    border-color: var(--brand-primary);
+}
+
+.btn-primary:hover {
+    background-color: #1d4ed8;
+    border-color: #1d4ed8;
+    box-shadow: 0 4px 6px -1px rgba(37, 99, 235, 0.3);
+}
+
+.btn-outline-primary {
+    color: var(--brand-primary);
+    border-color: var(--brand-primary);
+}
+
+.btn-outline-primary:hover {
+    background-color: var(--brand-primary);
+    color: white;
+}
+
+/* Log Previews */
+pre {
+    background-color: #0f172a;
+    /* Dark Terminal Look */
+    color: #e2e8f0;
+    border: none;
+    border-radius: 8px;
+    padding: 1rem;
+    font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    font-size: 0.8rem;
+}
+
+/* Alerts */
+.alert {
+    border-radius: 10px;
+    border: none;
+    box-shadow: var(--shadow-md);
+}
+
+.alert-danger {
+    background-color: #fff1f2;
+    color: #be123c;
+    border-left: 5px solid #be123c;
+}
